@@ -83,10 +83,13 @@ tasks.withType<BootBuildImage> {
         pullPolicy = PullPolicy.IF_NOT_PRESENT
     }
     environment =
-        mapOf(
-            "BP_JVM_VERSION" to jvmVersion,
-            "BP_LIVE_RELOAD_ENABLED" to if (tiltDev) "true" else "false",
-        )
+        buildMap {
+            put("BP_JVM_VERSION", jvmVersion)
+            put("BP_LIVE_RELOAD_ENABLED", if (tiltDev) "true" else "false")
+            if (providers.environmentVariable("GITHUB_ACTIONS").orNull == "true") {
+                put("BP_LOG_LEVEL", "DEBUG")
+            }
+        }
 
     docker {
         publishRegistry {
